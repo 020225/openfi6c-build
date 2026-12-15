@@ -36,6 +36,12 @@ jobs:
           source scripts/openfi-env.sh
           ./scripts/feeds update -a
           ./scripts/feeds install -a
+          # Upstream pins xray-core to 26.10.17, a tag that does not exist upstream,
+          # so every download mirror returns 404. Pin to the nearest available
+          # release (v26.10.21) with its matching sha256.
+          sed -i 's/^PKG_VERSION:=.*/PKG_VERSION:=26.10.21/' package/passwall-packages/xray-core/Makefile
+          sed -i 's/^PKG_HASH:=.*/PKG_HASH:=44ef4874529a03848c90f1fdcfb763350fbc5f1de741ec90e0024d651df25650/' package/passwall-packages/xray-core/Makefile
+          grep -E '^PKG_VERSION|^PKG_HASH' package/passwall-packages/xray-core/Makefile
           cp defconfig/mt7981-ax3000-openfi6c.config .config
           make defconfig
           uv run --no-project scripts/check-openfi-packages.py
@@ -54,5 +60,5 @@ jobs:
           echo "Found firmware: $FW"
           gh release create "build-$(date +%Y%m%d-%H%M)" "$FW" \
             --title "OpenFi6C 25.12 firmware $(date +%Y-%m-%d)" \
-            --notes "Kernel 6.12.112, orchard 25.12. Auto-built firmware." \
+            --notes "Kernel 6.12.112, orchard 25.12. Auto-built firmware. Xray-core pinned to v26.10.21." \
             --repo "$GITHUB_REPOSITORY"
